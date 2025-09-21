@@ -1,0 +1,300 @@
+/* ==========================================================================
+   신팩 (ShinPack) - 메인 대시보드 스타일
+   ========================================================================== */
+
+body {
+  background: var(--bg-primary);
+  overflow-x: hidden;
+}
+
+/* 메인 레이아웃 */
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
+.main-content {
+  flex: 1;
+}
+
+/* 오버레이 */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-overlay);
+  z-index: 150;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 헤더 */
+.header {
+  background: var(--secondary-dark);
+  color: white;
+  padding: 12px 20px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.service-search {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.search-input {
+  padding: 12px 16px;
+  border: 1px solid var(--secondary-color);
+  border-radius: var(--radius-sm);
+  width: 400px;
+  font-size: 15px;
+  background: white;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.recent-services {
+  background: var(--secondary-color);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.recent-services:hover {
+  background: #4a6481;
+}
+
+.user-info {
+  font-size: 14px;
+}
+
+/* 현재 서비스 표시 */
+.current-service {
+  background: white;
+  padding: 15px 20px;
+  border-left: 4px solid var(--primary-color);
+  margin: 20px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  max-width: calc(100% - 40px);
+}
+
+.current-service h2 {
+  color: var(--secondary-dark);
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.service-details {
+  color: var(--gray-600);
+  font-size: 14px;
+}
+
+/* 메인 컨테이너 */
+.content-container {
+  padding: 0 20px;
+  transition: all 0.3s ease;
+  max-width: 100%;
+}
+
+/* 대시보드 그리드 */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 작업 현황 */
+.status-item {
+  margin-bottom: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--gray-300);
+}
+
+.status-item:last-child {
+  border-bottom: none;
+}
+
+.status-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.status-main span:first-child {
+  font-weight: 500;
+}
+
+.status-environments {
+  display: flex;
+  gap: 12px;
+  padding-left: 16px;
+  font-size: 13px;
+}
+
+.env-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.env-label {
+  color: var(--gray-500);
+  font-weight: 500;
+}
+
+.env-icon {
+  font-size: 14px;
+}
+
+/* 빠른 작업 */
+.quick-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  border: 2px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  background: white;
+  text-decoration: none;
+  color: var(--secondary-dark);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.quick-action:hover {
+  border-color: var(--primary-color);
+  background: var(--gray-100);
+  transform: translateX(2px);
+}
+
+.quick-action::after {
+  content: "→";
+  font-size: 16px;
+  color: var(--gray-600);
+  transition: color 0.2s;
+}
+
+.quick-action:hover::after {
+  color: var(--primary-color);
+}
+
+/* 워크플로우 */
+.workflow {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 25px;
+  box-shadow: var(--shadow-md);
+}
+
+.workflow-step {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 15px;
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  transition: all 0.2s;
+}
+
+.workflow-step:hover {
+  background: #e9ecef;
+}
+
+.step-number {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-right: 15px;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.step-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+  .content-container {
+    padding: 0 10px;
+  }
+
+  .current-service {
+    margin: 10px;
+  }
+
+  .search-input {
+    width: 250px;
+  }
+}

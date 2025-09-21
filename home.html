@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>패키지 관리 시스템</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: #f5f6fa;
+        color: #2c3e50;
+        overflow-x: hidden;
+      }
+
+      /* 헤더 */
+      .header {
+        background: #2c3e50;
+        color: white;
+        padding: 12px 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .logo {
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .service-search {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .search-input {
+        padding: 12px 16px;
+        border: 1px solid #34495e;
+        border-radius: 6px;
+        width: 400px;
+        font-size: 15px;
+        background: white;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+      }
+
+      .recent-services {
+        background: #34495e;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .recent-services:hover {
+        background: #4a6481;
+      }
+
+      .user-info {
+        font-size: 14px;
+      }
+
+      /* 현재 서비스 표시 */
+      .current-service {
+        background: white;
+        padding: 15px 20px;
+        border-left: 4px solid #3498db;
+        margin: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        max-width: calc(100% - 40px);
+      }
+
+      .current-service h2 {
+        color: #2c3e50;
+        font-size: 18px;
+        margin-bottom: 5px;
+      }
+
+      .service-details {
+        color: #7f8c8d;
+        font-size: 14px;
+      }
+
+      /* 메인 컨테이너 - 패널 공간 고려 */
+      .main-container {
+        padding: 0 20px;
+        transition: all 0.3s ease;
+        max-width: 100%;
+      }
+
+      /* 대시보드 그리드 */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 1200px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .dashboard-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .dashboard-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .card-title {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* 작업 현황 */
+      .status-item {
+        margin-bottom: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecf0f1;
+      }
+
+      .status-item:last-child {
+        border-bottom: none;
+      }
+
+      .status-main {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .status-main span:first-child {
+        font-weight: 500;
+      }
+
+      .status-environments {
+        display: flex;
+        gap: 12px;
+        padding-left: 16px;
+        font-size: 13px;
+      }
+
+      .env-status {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .env-label {
+        color: #6c757d;
+        font-weight: 500;
+      }
+
+      .env-icon {
+        font-size: 14px;
+      }
+
+      .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .status-completed {
+        background: #d5f4e6;
+        color: #27ae60;
+      }
+      .status-progress {
+        background: #fff3cd;
+        color: #f39c12;
+      }
+      .status-pending {
+        background: #f8d7da;
+        color: #e74c3c;
+      }
+
+      /* 빠른 작업 - 패널 열기 버튼 스타일 */
+      .quick-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        background: white;
+        text-decoration: none;
+        color: #2c3e50;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .quick-action:hover {
+        border-color: #3498db;
+        background: #f8f9fa;
+        transform: translateX(2px);
+      }
+
+      .quick-action::after {
+        content: "→";
+        font-size: 16px;
+        color: #7f8c8d;
+        transition: color 0.2s;
+      }
+
+      .quick-action:hover::after {
+        color: #3498db;
+      }
+
+      /* 워크플로우 */
+      .workflow {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .workflow-step {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        transition: all 0.2s;
+      }
+
+      .workflow-step:hover {
+        background: #e9ecef;
+      }
+
+      .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #3498db;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 15px;
+        flex-shrink: 0;
+      }
+
+      .step-content {
+        flex: 1;
+      }
+
+      .step-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .step-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #2980b9;
+      }
+
+      .btn-success {
+        background: #27ae60;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #229954;
+      }
+
+      .btn-secondary {
+        background: #95a5a6;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #7f8c8d;
+      }
+
+      /* 패널 열기 버튼 스타일 */
+      .btn-panel {
+        background: #e8f4f8;
+        color: #2980b9;
+        border: 1px solid #3498db;
+      }
+
+      .btn-panel:hover {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-panel::after {
+        content: "→";
+        margin-left: 4px;
+      }
+
+      .step-status {
+        margin-left: auto;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+
+      /* 반응형 - 작은 화면에서는 패널을 오버레이로 */
+      @media (max-width: 768px) {
+        .main-container {
+          padding: 0 10px;
+        }
+
+        .current-service {
+          margin: 10px;
+        }
+
+        .search-input {
+          width: 250px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 헤더 -->
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">📋 패키지 관리 시스템</div>
+
+        <div class="service-search">
+          <input
+            type="text"
+            class="search-input"
+            placeholder="서비스 검색... (대학명, 서비스ID, 전형명)"
+          />
+          <div class="recent-services">최근: 연세대 수시모집</div>
+        </div>
+
+        <div class="user-info">navskh (15:04) 👤</div>
+      </div>
+    </header>
+
+    <!-- 현재 서비스 -->
+    <div class="current-service">
+      <h2>연세대학교 - 수시모집 2025</h2>
+      <div class="service-details">
+        서비스 ID: 9998 | DB: ApplyEnter | 마지막 업데이트: 2024.09.21 14:30
+      </div>
+    </div>
+
+    <div class="main-container">
+      <!-- 대시보드 그리드 -->
+      <div class="dashboard-grid">
+        <!-- 작업 현황 -->
+        <div class="dashboard-card">
+          <div class="card-title">📊 작업 현황</div>
+          <div class="status-item">
+            <div class="status-main">
+              <span>기초 데이터 업로드</span>
+              <span class="status-badge status-completed">완료</span>
+            </div>
+            <div class="status-environments">
+              <div class="env-status">
+                <span class="env-label">DEV</span>
+                <span class="env-icon">✅</span>
+              </div>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-main">
+              <span>기초 데이터 배포</span>
+              <span class="status-badge status-pending">대기</span>
+            </div>
+            <div class="status-environments">
+              <div class="env-status">
+                <span class="env-label">DEV</span>
+                <span class="env-icon">✅</span>
+              </div>
+              <div class="env-status">
+                <span class="env-label">TEST</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+              <div class="env-status">
+                <span class="env-label">REAL</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-main">
+              <span>페이지 배포</span>
+              <span class="status-badge status-pending">대기</span>
+            </div>
+            <div class="status-environments">
+              <div class="env-status">
+                <span class="env-label">DEV</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+              <div class="env-status">
+                <span class="env-label">TEST</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+              <div class="env-status">
+                <span class="env-label">REAL</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-main">
+              <span>경쟁률 페이지 설정</span>
+              <span class="status-badge status-pending">대기</span>
+            </div>
+            <div class="status-environments">
+              <div class="env-status">
+                <span class="env-label">DEV</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+              <div class="env-status">
+                <span class="env-label">TEST</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+              <div class="env-status">
+                <span class="env-label">REAL</span>
+                <span class="env-icon">⏸️</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 빠른 작업 -->
+        <div class="dashboard-card">
+          <div class="card-title">⚡ 빠른 작업</div>
+          <button class="quick-action">
+            <span>🔍 DB SELECT 쿼리</span>
+          </button>
+          <button class="quick-action">
+            <span>📤 기타 데이터 업로드</span>
+          </button>
+          <button class="quick-action">
+            <span>📊 나의 대학 배포 현황</span>
+          </button>
+          <button class="quick-action">
+            <span>📋 전체 서비스 목록</span>
+          </button>
+          <button class="quick-action">
+            <span>📜 작업 히스토리</span>
+          </button>
+          <button class="quick-action">
+            <span>🔧 시스템 설정</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 전체 워크플로우 -->
+      <div class="workflow">
+        <div class="card-title">📋 전체 작업 흐름</div>
+
+        <div class="workflow-step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <div class="step-title">기초 데이터 관리</div>
+            <div>엑셀 파일 업로드 및 기초데이터 다운로드</div>
+            <div class="step-actions">
+              <button class="btn btn-panel">파일 업로드</button>
+              <button class="btn btn-panel">기초데이터 다운로드</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <div class="step-title">프로시저 & 기초 배포</div>
+            <div>기초 데이터 배포 및 프로시저/테이블 배포</div>
+            <div class="step-actions">
+              <button class="btn btn-panel">기초 배포</button>
+              <button class="btn btn-panel">프로시저/테이블 배포</button>
+              <button class="btn btn-secondary">배포 로그</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <div class="step-title">페이지 파일 배포</div>
+            <div>ASPX, JS, CSS 등 웹 페이지 파일 배포</div>
+            <div class="step-actions">
+              <button class="btn btn-panel">페이지 배포</button>
+              <button class="btn btn-secondary">파일 목록</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <div class="step-title">경쟁률 페이지</div>
+            <div>경쟁률 표시 페이지 별도 설정 및 배포</div>
+            <div class="step-actions">
+              <button class="btn btn-panel">경쟁률 설정</button>
+              <button class="btn btn-panel">경쟁률 배포</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

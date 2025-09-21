@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>영팩 (YoungPack)</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: #f5f6fa;
+        color: #2c3e50;
+        overflow-x: hidden;
+      }
+
+      /* 메인 컨테이너 */
+      .main-layout {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      .main-content {
+        flex: 1;
+      }
+
+      /* 오버레이 */
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 150;
+        opacity: 1;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* 헤더 */
+      .header {
+        background: #2c3e50;
+        color: white;
+        padding: 12px 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .logo {
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .service-search {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .search-input {
+        padding: 12px 16px;
+        border: 1px solid #34495e;
+        border-radius: 6px;
+        width: 400px;
+        font-size: 15px;
+        background: white;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+      }
+
+      .recent-services {
+        background: #34495e;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .recent-services:hover {
+        background: #4a6481;
+      }
+
+      .user-info {
+        font-size: 14px;
+      }
+
+      /* 현재 서비스 표시 */
+      .current-service {
+        background: white;
+        padding: 15px 20px;
+        border-left: 4px solid #3498db;
+        margin: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        max-width: calc(100% - 40px);
+      }
+
+      .current-service h2 {
+        color: #2c3e50;
+        font-size: 18px;
+        margin-bottom: 5px;
+      }
+
+      .service-details {
+        color: #7f8c8d;
+        font-size: 14px;
+      }
+
+      /* 메인 컨테이너 - 패널 공간 고려 */
+      .content-container {
+        padding: 0 20px;
+        transition: all 0.3s ease;
+        max-width: 100%;
+      }
+
+      /* 대시보드 그리드 */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 1200px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .dashboard-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .dashboard-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .card-title {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* 작업 현황 */
+      .status-item {
+        margin-bottom: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecf0f1;
+      }
+
+      .status-item:last-child {
+        border-bottom: none;
+      }
+
+      .status-main {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .status-main span:first-child {
+        font-weight: 500;
+      }
+
+      .status-environments {
+        display: flex;
+        gap: 12px;
+        padding-left: 16px;
+        font-size: 13px;
+      }
+
+      .env-status {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .env-label {
+        color: #6c757d;
+        font-weight: 500;
+      }
+
+      .env-icon {
+        font-size: 14px;
+      }
+
+      .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .status-completed {
+        background: #d5f4e6;
+        color: #27ae60;
+      }
+      .status-progress {
+        background: #fff3cd;
+        color: #f39c12;
+      }
+      .status-pending {
+        background: #f8d7da;
+        color: #e74c3c;
+      }
+
+      /* 빠른 작업 - 패널 열기 버튼 스타일 */
+      .quick-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        background: white;
+        text-decoration: none;
+        color: #2c3e50;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .quick-action:hover {
+        border-color: #3498db;
+        background: #f8f9fa;
+        transform: translateX(2px);
+      }
+
+      .quick-action::after {
+        content: "→";
+        font-size: 16px;
+        color: #7f8c8d;
+        transition: color 0.2s;
+      }
+
+      .quick-action:hover::after {
+        color: #3498db;
+      }
+
+      /* 워크플로우 */
+      .workflow {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .workflow-step {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        transition: all 0.2s;
+      }
+
+      .workflow-step:hover {
+        background: #e9ecef;
+      }
+
+      .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #3498db;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 15px;
+        flex-shrink: 0;
+      }
+
+      .step-content {
+        flex: 1;
+      }
+
+      .step-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .step-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #2980b9;
+      }
+
+      .btn-success {
+        background: #27ae60;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #229954;
+      }
+
+      .btn-secondary {
+        background: #95a5a6;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #7f8c8d;
+      }
+
+      /* 패널 열기 버튼 스타일 */
+      .btn-panel {
+        background: #e8f4f8;
+        color: #2980b9;
+        border: 1px solid #3498db;
+      }
+
+      .btn-panel:hover {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-panel::after {
+        content: "→";
+        margin-left: 4px;
+      }
+
+      /* 사이드바 */
+      .sidebar {
+        position: fixed;
+        right: 0;
+        top: 0;
+        width: 55%;
+        height: 100vh;
+        background: white;
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+        z-index: 200;
+        overflow-y: auto;
+        border-left: 2px solid #e9ecef;
+        transform: translateX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar-header {
+        background: #f8f9fa;
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .sidebar-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: #6c757d;
+        padding: 5px;
+        border-radius: 4px;
+      }
+
+      .close-btn:hover {
+        background: #e9ecef;
+        color: #2c3e50;
+      }
+
+      /* 환경 선택 */
+      .env-selector {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .env-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        padding: 10px 16px;
+        border-radius: 8px;
+        transition: all 0.2s;
+        border: 2px solid #e9ecef;
+        background: white;
+        font-weight: 500;
+      }
+
+      .env-option:hover {
+        border-color: #3498db;
+        background: #f8fbff;
+      }
+
+      .env-option.selected {
+        border-color: #3498db;
+        background: #e3f2fd;
+        color: #2980b9;
+      }
+
+      /* 커스텀 라디오 버튼 */
+      .env-option input[type="radio"] {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid #ddd;
+        border-radius: 50%;
+        margin: 0;
+        position: relative;
+        background: white;
+        transition: all 0.2s;
+      }
+
+      .env-option input[type="radio"]:checked {
+        border-color: #3498db;
+        background: #3498db;
+      }
+
+      .env-option input[type="radio"]:checked::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 6px;
+        height: 6px;
+        background: white;
+        border-radius: 50%;
+      }
+
+      .env-option input[type="radio"]:hover {
+        border-color: #3498db;
+      }
+
+      /* 탭 */
+      .tab-container {
+        margin-bottom: 20px;
+      }
+
+      .tab-buttons {
+        display: flex;
+        border-bottom: 1px solid #e9ecef;
+      }
+
+      .tab-btn {
+        padding: 12px 20px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6c757d;
+        font-size: 14px;
+        font-weight: 500;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+      }
+
+      .tab-btn.active {
+        color: #3498db;
+        border-bottom-color: #3498db;
+      }
+
+      .tab-btn:hover {
+        color: #3498db;
+        background: #f8fbff;
+      }
+
+      /* 사이드바 콘텐츠 */
+      .sidebar-content {
+        padding: 20px;
+      }
+
+      /* 액션 버튼들 */
+      .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px 0;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .action-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .action-btn {
+        padding: 8px 16px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+
+      .action-btn:hover {
+        background: #f8f9fa;
+        border-color: #3498db;
+      }
+
+      .action-btn.active {
+        background: #ffc107;
+        border-color: #ffc107;
+        color: white;
+      }
+
+      .action-btn.deploy-btn {
+        background: #27ae60;
+        border-color: #27ae60;
+        color: white;
+        font-weight: 600;
+      }
+
+      .action-btn.deploy-btn:hover {
+        background: #229954;
+        border-color: #229954;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+      }
+
+      /* 리스트와 미리보기 */
+      .content-split {
+        display: flex;
+        gap: 20px;
+        height: 500px;
+      }
+
+      .item-list {
+        flex: 0 0 320px;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        overflow-y: auto;
+      }
+
+      .item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #f1f3f4;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .item:last-child {
+        border-bottom: none;
+      }
+
+      .item:hover {
+        background: #f8f9fa;
+      }
+
+      .item.selected {
+        background: #e3f2fd;
+        border-left: 3px solid #3498db;
+      }
+
+      /* 커스텀 체크박스 */
+      .item input[type="checkbox"] {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid #ddd;
+        border-radius: 4px;
+        margin-right: 12px;
+        position: relative;
+        background: white;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+
+      .item input[type="checkbox"]:checked {
+        background: #3498db;
+        border-color: #3498db;
+      }
+
+      .item input[type="checkbox"]:checked::after {
+        content: "✓";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .item input[type="checkbox"]:hover {
+        border-color: #3498db;
+      }
+
+      .item:hover input[type="checkbox"] {
+        border-color: #3498db;
+      }
+
+      .item-name {
+        font-size: 13px;
+        font-family: monospace;
+      }
+
+      .preview-panel {
+        flex: 1;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        background: #fafbfc;
+        padding: 18px;
+        overflow-y: auto;
+        font-family: monospace;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .preview-content {
+        color: #6f42c1;
+        white-space: pre-wrap;
+      }
+
+      /* 반응형 */
+      @media (max-width: 768px) {
+        .content-container {
+          padding: 0 10px;
+        }
+
+        .current-service {
+          margin: 10px;
+        }
+
+        .search-input {
+          width: 250px;
+        }
+
+        .sidebar {
+          width: 100%;
+        }
+
+        .content-split {
+          flex-direction: column;
+          height: auto;
+        }
+
+        .item-list {
+          flex: none;
+          height: 200px;
+        }
+
+        .preview-panel {
+          flex: none;
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-layout">
+      <!-- 오버레이 -->
+      <div class="overlay"></div>
+
+      <!-- 메인 콘텐츠 -->
+      <div class="main-content">
+        <!-- 헤더 -->
+        <header class="header">
+          <div class="header-content">
+            <div class="logo">📦 영팩</div>
+
+            <div class="service-search">
+              <input
+                type="text"
+                class="search-input"
+                placeholder="서비스 검색... (대학명, 서비스ID, 전형명)"
+              />
+              <div class="recent-services">최근: 연세대 수시모집</div>
+            </div>
+
+            <div class="user-info">navskh (15:04) 👤</div>
+          </div>
+        </header>
+
+        <!-- 현재 서비스 -->
+        <div class="current-service">
+          <h2>연세대학교 - 수시모집 2025</h2>
+          <div class="service-details">
+            서비스 ID: 9998 | DB: ApplyEnter | 마지막 업데이트: 2024.09.21 14:30
+          </div>
+        </div>
+
+        <div class="content-container">
+          <!-- 대시보드 그리드 -->
+          <div class="dashboard-grid">
+            <!-- 작업 현황 -->
+            <div class="dashboard-card">
+              <div class="card-title">📊 작업 현황</div>
+              <div class="status-item">
+                <div class="status-main">
+                  <span>기초 데이터 업로드</span>
+                  <span class="status-badge status-completed">완료</span>
+                </div>
+                <div class="status-environments">
+                  <div class="env-status">
+                    <span class="env-label">DEV</span>
+                    <span class="env-icon">✅</span>
+                  </div>
+                </div>
+              </div>
+              <div class="status-item">
+                <div class="status-main">
+                  <span>기초 데이터 배포</span>
+                  <span class="status-badge status-pending">대기</span>
+                </div>
+                <div class="status-environments">
+                  <div class="env-status">
+                    <span class="env-label">DEV</span>
+                    <span class="env-icon">✅</span>
+                  </div>
+                  <div class="env-status">
+                    <span class="env-label">TEST</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                  <div class="env-status">
+                    <span class="env-label">REAL</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                </div>
+              </div>
+              <div class="status-item">
+                <div class="status-main">
+                  <span>페이지 배포</span>
+                  <span class="status-badge status-pending">대기</span>
+                </div>
+                <div class="status-environments">
+                  <div class="env-status">
+                    <span class="env-label">DEV</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                  <div class="env-status">
+                    <span class="env-label">TEST</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                  <div class="env-status">
+                    <span class="env-label">REAL</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                </div>
+              </div>
+              <div class="status-item">
+                <div class="status-main">
+                  <span>경쟁률 페이지 설정</span>
+                  <span class="status-badge status-pending">대기</span>
+                </div>
+                <div class="status-environments">
+                  <div class="env-status">
+                    <span class="env-label">DEV</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                  <div class="env-status">
+                    <span class="env-label">TEST</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                  <div class="env-status">
+                    <span class="env-label">REAL</span>
+                    <span class="env-icon">⏸️</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 빠른 작업 -->
+            <div class="dashboard-card">
+              <div class="card-title">⚡ 빠른 작업</div>
+              <button class="quick-action">
+                <span>🔍 DB SELECT 쿼리</span>
+              </button>
+              <button class="quick-action">
+                <span>📤 기타 데이터 업로드</span>
+              </button>
+              <button class="quick-action">
+                <span>📊 나의 대학 배포 현황</span>
+              </button>
+              <button class="quick-action">
+                <span>📋 전체 서비스 목록</span>
+              </button>
+              <button class="quick-action">
+                <span>📜 작업 히스토리</span>
+              </button>
+              <button class="quick-action">
+                <span>🔧 시스템 설정</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 전체 워크플로우 -->
+          <div class="workflow">
+            <div class="card-title">📋 전체 작업 흐름</div>
+
+            <div class="workflow-step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <div class="step-title">기초 데이터 관리</div>
+                <div>엑셀 파일 업로드 및 기초데이터 다운로드</div>
+                <div class="step-actions">
+                  <button class="btn btn-panel">파일 업로드</button>
+                  <button class="btn btn-panel">기초데이터 다운로드</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="workflow-step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <div class="step-title">프로시저 & 기초 배포</div>
+                <div>기초 데이터 배포 및 프로시저/테이블 배포</div>
+                <div class="step-actions">
+                  <button class="btn btn-panel">기초 배포</button>
+                  <button class="btn btn-panel">프로시저/테이블 배포</button>
+                  <button class="btn btn-secondary">배포 로그</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="workflow-step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <div class="step-title">페이지 파일 배포</div>
+                <div>ASPX, JS, CSS 등 웹 페이지 파일 배포</div>
+                <div class="step-actions">
+                  <button class="btn btn-panel">페이지 배포</button>
+                  <button class="btn btn-secondary">파일 목록</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="workflow-step">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <div class="step-title">경쟁률 페이지</div>
+                <div>경쟁률 표시 페이지 별도 설정 및 배포</div>
+                <div class="step-actions">
+                  <button class="btn btn-panel">경쟁률 설정</button>
+                  <button class="btn btn-panel">경쟁률 배포</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 사이드바 -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-title">🔧 프로시저/테이블 배포</div>
+          <button class="close-btn">×</button>
+
+          <div class="env-selector">
+            <label class="env-option">
+              <input type="radio" name="environment" value="test" />
+              <span>TEST</span>
+            </label>
+            <label class="env-option selected">
+              <input type="radio" name="environment" value="real" checked />
+              <span>REAL</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sidebar-content">
+          <div class="tab-container">
+            <div class="tab-buttons">
+              <button class="tab-btn active">Table</button>
+              <button class="tab-btn">StoredProcedure</button>
+              <button class="tab-btn">View</button>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <div class="action-group">
+              <button class="action-btn active">Create</button>
+              <button class="action-btn">Alter(테이블 생성자)</button>
+              <button class="action-btn">Drop & Create</button>
+            </div>
+            <button class="action-btn deploy-btn">🚀 배포하기</button>
+          </div>
+
+          <div class="content-split">
+            <div class="item-list">
+              <div class="item selected">
+                <input type="checkbox" checked />
+                <span class="item-name">Apply9998771_A</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" />
+                <span class="item-name">RecmApply9998771</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" checked />
+                <span class="item-name">AddWonseo9998771_A</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" />
+                <span class="item-name">AddWonseo9998771_AM</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" />
+                <span class="item-name">AddWonseo9998771_PA</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" checked />
+                <span class="item-name"
+                  >Enter_Pay_CheckDuplication_9998771</span
+                >
+              </div>
+              <div class="item">
+                <input type="checkbox" />
+                <span class="item-name"
+                  >Enter_Pay_CheckDuplicationEnglish_9998771</span
+                >
+              </div>
+              <div class="item">
+                <input type="checkbox" />
+                <span class="item-name">Enter_Site_UnivPrintList_9998771</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" checked />
+                <span class="item-name">GetWonseo9998771_A</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" />
+                <span class="item-name">GetWonseo9998771_PA</span>
+              </div>
+              <div class="item">
+                <input type="checkbox" />
+                <span class="item-name">SPC_Print_PrintData_9998771</span>
+              </div>
+            </div>
+
+            <div class="preview-panel">
+              <div class="preview-content">
+                CREATE TABLE [Apply9998771_A] ( [ApplyID] [int] NOT NULL,
+                [WonSeowl] [varchar](100) COLLATE Korean_Wansung_CI_AS NULL,
+                [WonSeoModifyTime] [datetime] NULL, [QualifyModifyTime]
+                [datetime] NULL, [QualifySelectA] [nvarchar](max) COLLATE
+                Korean_Wansung_CI_AS NULL, [QualifySelectAText] [nvarchar](400)
+                COLLATE Korean_Wansung_CI_AS NULL, [QualifySelectB] [varchar](4)
+                COLLATE Korean_Wansung_CI_AS NULL, [QualifySelectBText]
+                [nvarchar](176) COLLATE Korean_Wansung_CI_AS NULL,
+                [FamilyBrother] [varchar](100) COLLATE Korean_Wansung_CI_AS
+                NULL, [FamilyBrother_2] [nvarchar](100) COLLATE
+                Korean_Wansung_CI_AS NULL, [SchoolGrade] [nvarchar](100) COLLATE
+                Korean_Wansung_CI_AS NULL, [SchoolClass] [nvarchar](2) COLLATE
+                Korean_Wansung_CI_AS NULL, [SchoolNumber] [nvarchar](10) COLLATE
+                Korean_Wansung_CI_AS NULL, [TempSemesterYear] [int] NULL,
+                [TempSemesterSemester] [int] NULL );
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
